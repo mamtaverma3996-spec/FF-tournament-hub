@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Tournament - User Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a0e14;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            color: white;
+        }
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: #141920;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid #ff6b2b;
+            position: relative;
+        }
+        .sync-dot {
+            position: absolute;
+            top: 15px; right: 15px;
+            width: 10px; height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        h2 { color: #ff6b2b; text-align: center; margin: 15px 0; }
+        h3 { color: #ffd700; font-size: 14px; margin: 10px 0 5px 0; }
+        .page { display: none; }
+        .page.active { display: block; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 5px 0;
+            background: #1e2430;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            margin: 4px 0;
+            background: #ff6b2b;
+            border: none;
+            border-radius: 8px;
+            color: black;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #ff8c42; }
+        .btn-gray { background: #3a3f4b; color: white; }
+        .btn-red { background: #ff3860; color: white; }
+        .btn-green { background: #00aa55; color: white; }
+        .btn-sm { width: 48%; display: inline-block; }
+        .row { display: flex; gap: 4%; }
+        .card {
+            background: #1e2430;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px 0;
+            border-left: 3px solid #ff6b2b;
+            font-size: 12px;
+        }
+        .balance {
+            background: #1e2430;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            color: #ffd700;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .box {
+            background: #111;
+            padding: 10px;
+            border-radius: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+        .hidden { display: none; }
+        label { font-size: 11px; color: #aaa; display: block; margin-top: 5px; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #141920;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 350px;
+            border: 2px solid #ff6b2b;
+        }
+        .tournament-card {
+            background: #141c28;
+            padding: 0;
+            border-radius: 16px;
+            margin: 12px 0;
+            cursor: pointer;
+            border: 2px solid rgba(255,107,43,0.6);
+            width: 100%;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .tournament-card:hover { border-color: #ff6b2b; }
+        .t-card-header { background: #1a2030; padding: 12px 14px; }
+        .t-title-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
+        .t-title { font-size: 15px; font-weight: bold; color: #ff6b2b; }
+        .t-fee { background: #ff6b2b; color: black; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+        .t-meta { font-size: 12px; color: #aaa; margin-bottom: 6px; }
+        .t-registered { display: inline-block; background: #00ff8818; border: 1px solid #00ff88; color: #00ff88; font-size: 11px; padding: 3px 12px; border-radius: 20px; }
+        .t-reg-btn { display: inline-block; background: #ff6b2b18; border: 1px dashed #ff6b2b; color: #ff6b2b; font-size: 11px; padding: 3px 12px; border-radius: 20px; }
+        .quiz-card {
+            background: linear-gradient(135deg, #1a2030, #1a1a2e);
+            border: 2px solid #ffd700;
+            border-radius: 16px;
+            margin: 12px 0;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .quiz-card:hover { transform: translateY(-2px); }
+        .quiz-header-card { background: linear-gradient(135deg, #ffd70020, #ff8c0020); padding: 12px 14px; }
+        .quiz-title-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
+        .quiz-title { font-size: 15px; font-weight: bold; color: #ffd700; }
+        .quiz-fee { background: #ffd700; color: black; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+        .quiz-meta { font-size: 12px; color: #aaa; }
+        .quiz-played { display: inline-block; background: #ffd70018; border: 1px solid #ffd700; color: #ffd700; font-size: 11px; padding: 3px 12px; border-radius: 20px; }
+        .quiz-play-btn { display: inline-block; background: #ffd70018; border: 1px dashed #ffd700; color: #ffd700; font-size: 11px; padding: 3px 12px; border-radius: 20px; }
+        .rank-card { background: #1e2430; padding: 10px; border-radius: 8px; margin: 5px 0; display: flex; align-items: center; gap: 10px; }
+        .rank-1 { background: linear-gradient(135deg, #ffd70020, #ff8c0020); border-left: 4px solid #ffd700; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c020, #a0a0a020); border-left: 4px solid #c0c0c0; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f3220, #b8733320); border-left: 4px solid #cd7f32; }
+        .rank-medal { font-size: 20px; width: 40px; text-align: center; }
+        .rank-name { flex: 1; font-size: 13px; font-weight: bold; }
+        .rank-score { font-size: 14px; color: #00ff88; font-weight: bold; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff6b2b;
+            color: black;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: fadeOut 3s forwards;
+        }
+        @keyframes fadeOut { 0% { opacity: 1; bottom: 20px; } 80% { opacity: 1; bottom: 20px; } 100% { opacity: 0; bottom: 50px; visibility: hidden; } }
+        .qr-section { background: #0d1117; border: 2px dashed #ff6b2b; border-radius: 12px; padding: 14px; text-align: center; margin: 10px 0; }
+        .qr-section img { width: 100%; max-width: 260px; border-radius: 8px; margin: 0 auto; }
+        .qr-upi { color: #00ff88; font-size: 12px; margin-top: 8px; }
+        .private-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.97); z-index: 1100; justify-content: center; align-items: center; }
+        .private-modal.active { display: flex; }
+        .private-modal-content { background: #141920; border: 2px solid #ffd700; border-radius: 15px; padding: 22px; width: 90%; max-width: 340px; text-align: center; }
+        .private-body { background: #0a0e14; border-left: 3px solid #ffd700; padding: 10px; border-radius: 8px; font-size: 13px; text-align: left; margin: 10px 0; }
+        .my-reg-card { background: #1a2030; border: 1px solid rgba(255,107,43,0.4); border-radius: 10px; padding: 10px 14px; margin: 6px 0; }
+        .quiz-prize { background: #0a2a0a; padding: 8px; border-radius: 8px; margin: 8px 0; text-align: center; color: #00ff88; }
+        .desc-text { background: #0a0e14; padding: 8px; border-radius: 8px; margin: 5px 0; font-size: 11px; color: #ffd700; border-left: 3px solid #ffd700; }
+        .rank-badge { background: #ffd700; color: black; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+        .notice-24hr { background: #0a1a2a; border: 1px solid #4a90d9; border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 12px; color: #7dc4ff; text-align: center; line-height: 1.6; }
+        .notice-withdraw { background: #1a0a2a; border: 1px solid #9b59b6; border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 12px; color: #c39bd3; text-align: center; line-height: 1.6; }
+        .withdraw-option { background: #1e2430; border-radius: 12px; padding: 15px; margin: 10px 0; cursor: pointer; transition: all 0.2s; border: 1px solid #333; }
+        .withdraw-option:hover { background: #2a3040; border-color: #ff6b2b; transform: translateX(5px); }
+        .withdraw-icon { font-size: 30px; display: inline-block; margin-right: 15px; vertical-align: middle; }
+        .withdraw-text { display: inline-block; vertical-align: middle; }
+        .withdraw-text h4 { color: #ffd700; margin-bottom: 5px; }
+        .withdraw-text p { font-size: 11px; color: #aaa; }
+        
+        /* Photo Gallery */
+        .photo-card {
+            background: #1e2430;
+            border-radius: 12px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 1px solid #ff6b2b;
+        }
+        .photo-card img { width: 100%; height: auto; display: block; }
+        .photo-card .photo-caption { padding: 8px 12px; font-size: 12px; color: #ffd700; background: #0a0e14; }
+        .photo-card .photo-meta { padding: 5px 12px 10px 12px; font-size: 10px; color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sync-dot" id="syncDot"></div>
+
+    <!-- LOGIN -->
+    <div id="loginPage" class="page active">
+        <h2>🎮 FF TOURNAMENT</h2>
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="Enter email">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password">
+        <button onclick="login()">🚀 Login</button>
+        <button class="btn-gray" onclick="showPage('signupPage')">📝 Create Account</button>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="signupPage" class="page">
+        <h2>📝 SIGN UP</h2>
+        <label>Email</label>
+        <input type="email" id="signEmail" placeholder="Valid email">
+        <label>Password</label>
+        <input type="password" id="signPassword" placeholder="Create password">
+        <label>FF Nickname</label>
+        <input type="text" id="signNickname" placeholder="Your FF nickname">
+        <label>Full Name</label>
+        <input type="text" id="signName" placeholder="Your full name">
+        <button onclick="register()">✅ Register</button>
+        <button class="btn-gray" onclick="showPage('loginPage')">← Back</button>
+    </div>
+
+    <!-- HOME -->
+    <div id="homePage" class="page">
+        <h2>🏠 DASHBOARD</h2>
+        <div class="balance">💰 Balance: ₹<span id="homeBalance">0</span></div>
+        <div class="row">
+            <button class="btn-sm" onclick="showPage('walletPage')">💼 Wallet</button>
+            <button class="btn-sm" onclick="showPage('notifPage')">🔔 Alerts</button>
+            <button class="btn-sm" onclick="showPage('rankingsPage')">🏆 Rankings</button>
+            <button class="btn-sm" onclick="showPage('photosPage')">📸 Photos</button>
+        </div>
+        <button class="btn-gray" onclick="logout()">🚪 Logout</button>
+        <h3>🏆 Tournaments</h3>
+        <div id="tournamentList">Loading...</div>
+        <h3>🎯 FF Quizzes</h3>
+        <div id="quizList">Loading...</div>
+        <h3>📋 My Registrations</h3>
+        <div class="box" id="myRegistrations">None</div>
+    </div>
+
+    <!-- PHOTOS PAGE -->
+    <div id="photosPage" class="page">
+        <h2>📸 ADMIN PHOTOS</h2>
+        <div class="balance">Photos shared by Admin</div>
+        <div class="box" id="photosList">Loading...</div>
+        <button class="btn-gray" onclick="showPage('homePage')">← Back</button>
+    </div>
+
+    <!-- RANKINGS PAGE -->
+    <div id="rankingsPage" class="page">
+        <h2>🏆 GLOBAL RANKINGS</h2>
+        <div class="balance">📊 Top Players by Quiz Points</div>
+        <div class="box" id="rankingsList">Loading...</div>
+        <button class="btn-gray" onclick="showPage('homePage')">← Back</button>
+    </div>
+
+    <!-- WALLET -->
+    <div id="walletPage" class="page">
+        <h2>💼 WALLET</h2>
+        <div class="balance">Balance: ₹<span id="walletBalance">0</span></div>
+        <button onclick="showPage('addMoneyPage')">➕ Add Money</button>
+        <button onclick="showPage('withdrawPage')">💸 Withdraw</button>
+        <button class="btn-gray" onclick="showPage('homePage')">← Dashboard</button>
+    </div>
+
+    <!-- ADD MONEY -->
+    <div id="addMoneyPage" class="page">
+        <h2>➕ ADD MONEY</h2>
+        <div class="notice-24hr"><span>⏰</span> After sending payment, balance will be credited within <strong>24 hours</strong>.</div>
+        <div class="qr-section">
+            <div class="qr-label">📲 Scan Admin QR to Pay</div>
+            <div id="qrImgWrapper"><p>Loading QR...</p></div>
+            <div class="qr-upi">UPI: <span id="upiDisplay">upi@admin</span></div>
+        </div>
+        <label>Your UPI ID</label>
+        <input type="text" id="userUpiId" placeholder="Your UPI ID">
+        <label>Amount (₹)</label>
+        <input type="number" id="addMoneyAmount" placeholder="Amount">
+        <button onclick="requestAddMoney()">💳 Send Request</button>
+        <button class="btn-gray" onclick="showPage('walletPage')">← Back</button>
+    </div>
+
+    <!-- WITHDRAW PAGE - ONLY UPI -->
+    <div id="withdrawPage" class="page">
+        <h2>💸 WITHDRAW</h2>
+        <div class="balance">💰 Available Balance: ₹<span id="withdrawBalance">0</span></div>
+        <div class="notice-withdraw"><span>⏳</span> Withdrawal requests processed within <strong>24 hours</strong>.</div>
+        
+        <div class="withdraw-option" onclick="showUPIModal()">
+            <span class="withdraw-icon">🏦</span>
+            <div class="withdraw-text">
+                <h4>UPI Transfer</h4>
+                <p>Direct transfer to your UPI ID</p>
+            </div>
+        </div>
+        
+        <button class="btn-gray" onclick="showPage('walletPage')">← Back</button>
+    </div>
+
+    <!-- UPI MODAL -->
+    <div class="modal" id="upiModal">
+        <div class="modal-content">
+            <h3>🏦 UPI Transfer</h3>
+            <label>Your UPI ID</label>
+            <input type="text" id="upiWithdrawId" placeholder="Enter your UPI ID">
+            <label>Amount (₹)</label>
+            <input type="number" id="upiWithdrawAmount" placeholder="Enter amount (Min ₹10)">
+            <p id="upiError" style="color:#ff3860; font-size:11px; display:none;"></p>
+            <div class="row">
+                <button class="btn-sm" onclick="submitUPIWithdraw()">✅ Submit</button>
+                <button class="btn-sm btn-gray" onclick="closeUPIModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="notifPage" class="page">
+        <h2>🔔 NOTIFICATIONS</h2>
+        <div class="box" id="notifList">No notifications</div>
+        <button class="btn-gray" onclick="showPage('homePage')">← Dashboard</button>
+    </div>
+
+    <!-- TOURNAMENT MODAL -->
+    <div class="modal" id="regModal">
+        <div class="modal-content">
+            <h3>🏆 Register for Tournament</h3>
+            <p id="modalTitle" style="color:#ff6b2b; font-weight:bold;"></p>
+            <p id="modalFee" style="color:#ffd700;"></p>
+            <div id="modalPublicDesc" class="desc-text" style="display:none;"></div>
+            <p id="modalBalance" style="color:#00ff88;"></p>
+            <label>FF Nickname</label>
+            <input type="text" id="regNickname" placeholder="FF Nickname">
+            <label>FF UID</label>
+            <input type="text" id="regUID" placeholder="FF UID">
+            <div class="row"><button class="btn-sm" onclick="confirmRegistration()">✅ Confirm</button><button class="btn-sm btn-gray" onclick="closeModal()">Cancel</button></div>
+        </div>
+    </div>
+
+    <!-- QUIZ MODAL -->
+    <div class="modal" id="quizPlayModal">
+        <div class="modal-content">
+            <h3>🎯 Play Quiz</h3>
+            <p id="quizModalTitle" style="color:#ffd700; font-weight:bold;"></p>
+            <p id="quizModalFee" style="color:#ffd700;"></p>
+            <div id="quizModalPublicDesc" class="desc-text" style="display:none;"></div>
+            <div class="quiz-prize" id="quizModalPrize">🎁 Prize: Based on your points</div>
+            <p id="quizModalBalance" style="color:#00ff88;"></p>
+            <div class="row"><button class="btn-sm" onclick="startQuizGame()">🎯 Start Quiz</button><button class="btn-sm btn-gray" onclick="closeQuizModal()">Cancel</button></div>
+        </div>
+    </div>
+
+    <!-- QUIZ GAME SECTION -->
+    <div id="quizGameSection" class="hidden">
+        <div style="background:#0a0e14; border-radius:20px; padding:15px;">
+            <div style="background:#1e2430; padding:15px; border-radius:15px; text-align:center; margin-bottom:15px; border:2px solid #ffd700;">
+                <div id="gameTimer" style="font-size:48px; font-weight:bold; color:#ffd700;">05</div>
+                <div>⭐ Points = Time Left</div>
+            </div>
+            <div id="gameProgress" style="background:#1e2430; padding:8px; border-radius:10px; margin-bottom:10px; text-align:center;">Question 1/??</div>
+            <div style="background:#1e2430; padding:20px; border-radius:15px;">
+                <div id="gameQuestion" style="font-size:18px; font-weight:bold; margin-bottom:15px; color:#ffd700;"></div>
+                <div id="gameOptions" style="display:flex; flex-direction:column; gap:10px;"></div>
+                <div onclick="nextGameQuestion()" style="background:#ff3860; padding:12px; border-radius:10px; text-align:center; cursor:pointer; margin-top:15px; font-weight:bold;">▶ Next</div>
+                <div onclick="skipGameQuestion()" style="background:#3a3f4b; padding:12px; border-radius:10px; text-align:center; cursor:pointer; margin-top:10px; font-weight:bold;">⏩ Skip</div>
+            </div>
+        </div>
+        <button class="btn-gray" onclick="cancelQuiz()" style="margin-top:10px;">❌ Cancel</button>
+    </div>
+
+    <!-- QUIZ RESULT -->
+    <div id="quizResultSection" class="hidden">
+        <div style="text-align:center; padding:20px;">
+            <h2>🏆 QUIZ COMPLETED! 🏆</h2>
+            <div id="finalScore" style="font-size:48px; color:#ffd700; margin:15px 0;">0</div>
+            <div style="background:#0a2a0a; padding:15px; border-radius:12px;">
+                <p>✨ You earned: <span id="earnedPoints">0</span> points ✨</p>
+                <p id="correctCount"></p>
+            </div>
+            <button onclick="closeQuizResult()">✅ Back</button>
+        </div>
+    </div>
+
+    <!-- PRIVATE MODAL -->
+    <div class="private-modal" id="privateModal">
+        <div class="private-modal-content">
+            <h3>🔐 Private Info</h3>
+            <div class="private-body" id="privateDescBody"></div>
+            <button onclick="closePrivateModal()">✅ Got it!</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyABpj0Ngi2CLSmY3JJAEVhLZ_kdJLUcK3M",
+  authDomain: "ff-tournament-by-amber.firebaseapp.com",
+  databaseURL: "https://ff-tournament-by-amber-default-rtdb.firebaseio.com",
+  projectId: "ff-tournament-by-amber",
+  storageBucket: "ff-tournament-by-amber.firebasestorage.app",
+  messagingSenderId: "762907965921",
+  appId: "1:762907965921:web:bdf4bc55dddcecac6dbaa0"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let currentUser = null;
+    let currentTournamentId = null;
+    let currentTournamentData = null;
+    let allTournaments = {};
+    let allQuizzes = {};
+    let userData = null;
+    let selectedQuizId = null;
+    let selectedQuizData = null;
+
+    let gameQuizData = null;
+    let gameQuestions = [];
+    let gameCurrentIndex = 0;
+    let gameTimerInterval = null;
+    let gameTimeLeft = 5;
+    let gameTotalScore = 0;
+    let gameUserAnswers = [];
+    let gameStartTime = null;
+    let gameQuizId = null;
+
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'homePage' && currentUser) loadHome();
+        if (id === 'walletPage' && currentUser) loadWallet();
+        if (id === 'notifPage' && currentUser) loadNotifications();
+        if (id === 'rankingsPage' && currentUser) loadRankings();
+        if (id === 'photosPage' && currentUser) loadPhotos();
+        if (id === 'withdrawPage' && currentUser) {
+            document.getElementById('withdrawBalance').innerText = userData?.balance || 0;
+        }
+    }
+
+    function getKey(email) {
+        return email.replace(/\./g, '_').replace(/@/g, '_at_');
+    }
+
+    // Load Photos
+    function loadPhotos() {
+        const userKey = getKey(currentUser);
+        db.ref('users/' + userKey + '/photos').on('value', (snap) => {
+            const photos = snap.val();
+            const container = document.getElementById('photosList');
+            if (!photos) {
+                container.innerHTML = '<div class="card">No photos from admin yet</div>';
+                return;
+            }
+            let html = '';
+            Object.values(photos).reverse().forEach(photo => {
+                html += `<div class="photo-card"><img src="${photo.url}" alt="Admin Photo"><div class="photo-caption">📷 ${photo.caption}</div><div class="photo-meta">👤 From: ${photo.from} | 🕐 ${new Date(photo.timestamp).toLocaleString()}</div></div>`;
+            });
+            container.innerHTML = html;
+        });
+    }
+
+    // Withdrawal - UPI Only
+    window.showUPIModal = function() {
+        document.getElementById('upiWithdrawId').value = '';
+        document.getElementById('upiWithdrawAmount').value = '';
+        document.getElementById('upiError').style.display = 'none';
+        document.getElementById('upiModal').classList.add('active');
+    };
+    
+    window.closeUPIModal = function() {
+        document.getElementById('upiModal').classList.remove('active');
+    };
+    
+    window.submitUPIWithdraw = function() {
+        if (!currentUser) return alert('Login first!');
+        const upiId = document.getElementById('upiWithdrawId').value.trim();
+        const amount = parseFloat(document.getElementById('upiWithdrawAmount').value);
+        if (!upiId) {
+            document.getElementById('upiError').innerText = 'Enter UPI ID!';
+            document.getElementById('upiError').style.display = 'block';
+            return;
+        }
+        if (isNaN(amount) || amount < 10) {
+            document.getElementById('upiError').innerText = 'Minimum ₹10!';
+            document.getElementById('upiError').style.display = 'block';
+            return;
+        }
+        if (amount > (userData?.balance || 0)) {
+            document.getElementById('upiError').innerText = 'Insufficient balance!';
+            document.getElementById('upiError').style.display = 'block';
+            return;
+        }
+        db.ref('withdrawalRequests').push({
+            type: 'UPI', userEmail: currentUser, userName: userData?.name,
+            upiId: upiId, amount: amount, status: 'pending', timestamp: Date.now()
+        });
+        alert(`✅ Request sent! ₹${amount} will be sent to ${upiId} within 24 hours.`);
+        showToast(`UPI request sent for ₹${amount}`);
+        closeUPIModal();
+        showPage('walletPage');
+    };
+
+    // Register
+    window.register = function() {
+        const email = document.getElementById('signEmail').value.trim();
+        const pass = document.getElementById('signPassword').value;
+        const nick = document.getElementById('signNickname').value.trim();
+        const name = document.getElementById('signName').value.trim();
+        if (!email.includes('@')) return alert('Valid email required!');
+        if (!pass || !nick || !name) return alert('All fields required!');
+        const key = getKey(email);
+        db.ref('users/' + key).once('value').then(snap => {
+            if (snap.exists()) return alert('Email already registered!');
+            return db.ref('users/' + key).set({
+                email, password: pass, nickname: nick, name,
+                balance: 0, notifications: ['🎉 Welcome!'], registrations: []
+            });
+        }).then(() => { alert('Registered! Please login.'); showPage('loginPage'); })
+        .catch(e => alert('Error: ' + e.message));
+    };
+
+    window.login = function() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPassword').value;
+        if (!email || !pass) return alert('Enter email and password!');
+        const key = getKey(email);
+        db.ref('users/' + key).once('value').then(snap => {
+            if (!snap.exists()) return alert('User not found!');
+            const u = snap.val();
+            if (u.password !== pass) return alert('Wrong password!');
+            currentUser = email;
+            setupRealTimeListeners();
+            loadHome();
+            showPage('homePage');
+            showToast('✅ Welcome ' + u.name);
+        });
+    };
+
+    function setupRealTimeListeners() {
+        if (!currentUser) return;
+        const key = getKey(currentUser);
+        db.ref('users/' + key).on('value', snap => {
+            userData = snap.val();
+            if (userData) {
+                document.getElementById('homeBalance').innerText = userData.balance || 0;
+                document.getElementById('walletBalance').innerText = userData.balance || 0;
+                renderNotifications(userData.notifications || []);
+                renderMyRegs(userData.registrations || []);
+            }
+        });
+        db.ref('tournaments').on('value', snap => { allTournaments = snap.val() || {}; renderTournaments(); });
+        db.ref('quizzes').on('value', snap => { allQuizzes = snap.val() || {}; renderQuizzes(); loadRankings(); });
+        db.ref('settings').on('value', snap => {
+            const s = snap.val() || {};
+            document.getElementById('upiDisplay').innerText = s.upi || 'upi@admin';
+            document.getElementById('qrImgWrapper').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent('upi://pay?pa='+(s.upi||'upi@admin'))}" alt="QR">`;
+        });
+    }
+
+    function loadHome() {
+        if (!currentUser) return;
+        db.ref('users/' + getKey(currentUser)).once('value').then(snap => {
+            userData = snap.val();
+            if (userData) {
+                document.getElementById('homeBalance').innerText = userData.balance || 0;
+                renderNotifications(userData.notifications || []);
+                renderMyRegs(userData.registrations || []);
+            }
+        });
+        renderTournaments();
+        renderQuizzes();
+        loadRankings();
+    }
+
+    function loadWallet() { document.getElementById('walletBalance').innerText = userData?.balance || 0; }
+    function loadNotifications() { renderNotifications(userData?.notifications || []); }
+
+    function loadRankings() {
+        const playerScores = {};
+        Object.values(allQuizzes).forEach(quiz => {
+            (quiz.participants || []).forEach(p => {
+                if (!playerScores[p.email]) {
+                    playerScores[p.email] = { nickname: p.nickname || p.email, totalScore: 0 };
+                }
+                playerScores[p.email].totalScore += p.score;
+            });
+        });
+        const rankings = Object.values(playerScores).sort((a,b) => b.totalScore - a.totalScore);
+        const container = document.getElementById('rankingsList');
+        if (rankings.length === 0) { container.innerHTML = '<div class="card">No rankings</div>'; return; }
+        container.innerHTML = rankings.map((p, idx) => {
+            let medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx+1}.`;
+            let rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+            return `<div class="rank-card ${rankClass}"><div class="rank-medal">${medal}</div><div class="rank-name">${p.nickname}</div><div class="rank-score">${p.totalScore} pts</div></div>`;
+        }).join('');
+    }
+
+    function renderTournaments() {
+        const arr = Object.keys(allTournaments).map(key => ({ id: key, ...allTournaments[key] }));
+        const container = document.getElementById('tournamentList');
+        if (arr.length === 0) { container.innerHTML = '<div class="card">No tournaments</div>'; return; }
+        container.innerHTML = arr.map(t => {
+            const isRegistered = (t.registrations || []).some(r => r.email === currentUser);
+            return `<div class="tournament-card" onclick="openTournamentModal('${t.id}')"><div class="t-card-header"><div class="t-title-row"><span class="t-title">🏆 ${t.name}</span><span class="t-fee">${t.entryFee > 0 ? '₹'+t.entryFee : 'FREE'}</span></div><div class="t-meta">📅 ${t.date} ⏰ ${t.time} | 👥 ${(t.registrations || []).length}/${t.max}</div><div>${isRegistered ? '<div class="t-registered">✅ Registered</div>' : '<div class="t-reg-btn">👆 Register</div>'}</div></div></div>`;
+        }).join('');
+    }
+
+    function renderQuizzes() {
+        const arr = Object.keys(allQuizzes).map(key => ({ id: key, ...allQuizzes[key] }));
+        const container = document.getElementById('quizList');
+        if (arr.length === 0) { container.innerHTML = '<div class="card">No quizzes</div>'; return; }
+        container.innerHTML = arr.map(q => {
+            const isPlayed = (q.participants || []).some(p => p.email === currentUser);
+            return `<div class="quiz-card" onclick="openQuizModal('${q.id}')"><div class="quiz-header-card"><div class="quiz-title-row"><span class="quiz-title">🎯 ${q.name}</span><span class="quiz-fee">${q.entryFee > 0 ? '₹'+q.entryFee : 'FREE'}</span></div><div class="quiz-meta">👥 ${(q.participants || []).length}/${q.maxPlayers} | 📊 ${q.totalQuestions || q.questions?.length || 0} Ques</div><div>${isPlayed ? '<div class="quiz-played">✅ Played</div>' : '<div class="quiz-play-btn">🎯 Play</div>'}</div></div></div>`;
+        }).join('');
+    }
+
+    window.openQuizModal = function(quizId) {
+        if (!currentUser) { alert('Login first!'); return; }
+        const quiz = allQuizzes[quizId];
+        if (!quiz) return;
+        if ((quiz.participants || []).some(p => p.email === currentUser)) { alert('Already played!'); return; }
+        selectedQuizId = quizId;
+        selectedQuizData = quiz;
+        document.getElementById('quizModalTitle').innerText = quiz.name;
+        document.getElementById('quizModalFee').innerHTML = quiz.entryFee > 0 ? 'Entry Fee: ₹' + quiz.entryFee : 'Free Entry';
+        document.getElementById('quizModalBalance').innerHTML = 'Balance: ₹' + (userData?.balance || 0);
+        document.getElementById('quizPlayModal').classList.add('active');
+    };
+
+    window.startQuizGame = async function() {
+        if (!selectedQuizData) return;
+        if (selectedQuizData.entryFee > 0 && (userData?.balance || 0) < selectedQuizData.entryFee) {
+            alert(`Need ₹${selectedQuizData.entryFee}!`); return;
+        }
+        if (selectedQuizData.entryFee > 0) {
+            const newBalance = (userData.balance || 0) - selectedQuizData.entryFee;
+            await db.ref('users/' + getKey(currentUser)).update({ balance: newBalance });
+            userData.balance = newBalance;
+        }
+        gameQuizData = selectedQuizData;
+        gameQuestions = selectedQuizData.questions || [];
+        gameCurrentIndex = 0;
+        gameTotalScore = 0;
+        gameUserAnswers = [];
+        gameStartTime = Date.now();
+        gameQuizId = selectedQuizId;
+        closeQuizModal();
+        document.getElementById('homePage').classList.remove('active');
+        document.getElementById('quizGameSection').classList.remove('hidden');
+        loadGameQuestion();
+    };
+
+    function loadGameQuestion() {
+        if (gameCurrentIndex >= gameQuestions.length) { finishGameQuiz(); return; }
+        const q = gameQuestions[gameCurrentIndex];
+        document.getElementById('gameQuestion').innerHTML = q.question;
+        document.getElementById('gameProgress').innerHTML = `Question ${gameCurrentIndex+1}/${gameQuestions.length}`;
+        const container = document.getElementById('gameOptions');
+        container.innerHTML = '';
+        ['a','b','c','d'].forEach(letter => {
+            const opt = q.options[letter];
+            if (opt) {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<strong>${letter.toUpperCase()}</strong>. ${opt}`;
+                btn.onclick = () => selectGameOption(letter);
+                container.appendChild(btn);
+            }
+        });
+        gameSelectedAnswer = null;
+        gameTimeLeft = 5;
+        updateGameTimer();
+        if (gameTimerInterval) clearInterval(gameTimerInterval);
+        gameTimerInterval = setInterval(() => {
+            if (gameTimeLeft <= 0) { clearInterval(gameTimerInterval); skipGameQuestion(); }
+            else { gameTimeLeft--; updateGameTimer(); }
+        }, 1000);
+    }
+
+    function updateGameTimer() {
+        const timer = document.getElementById('gameTimer');
+        timer.innerHTML = `00:${gameTimeLeft.toString().padStart(2,'0')}`;
+        timer.style.color = gameTimeLeft <= 2 ? '#ff3860' : '#ffd700';
+    }
+
+    let gameSelectedAnswer = null;
+    function selectGameOption(letter) {
+        gameSelectedAnswer = letter;
+        document.querySelectorAll('#gameOptions .option-btn').forEach(btn => btn.classList.remove('selected'));
+        event.target.classList.add('selected');
+    }
+
+    window.nextGameQuestion = function() {
+        if (!gameSelectedAnswer && gameTimeLeft > 0) { alert('Select an answer!'); return; }
+        clearInterval(gameTimerInterval);
+        const q = gameQuestions[gameCurrentIndex];
+        const isCorrect = (gameSelectedAnswer === q.correct);
+        let points = isCorrect ? gameTimeLeft : 0;
+        gameTotalScore += points;
+        gameUserAnswers.push({ isCorrect, points });
+        gameSelectedAnswer = null;
+        gameCurrentIndex++;
+        if (gameCurrentIndex < gameQuestions.length) loadGameQuestion();
+        else finishGameQuiz();
+    };
+
+    window.skipGameQuestion = function() {
+        clearInterval(gameTimerInterval);
+        gameUserAnswers.push({ isCorrect: false, points: 0 });
+        gameCurrentIndex++;
+        if (gameCurrentIndex < gameQuestions.length) loadGameQuestion();
+        else finishGameQuiz();
+    };
+
+    window.cancelQuiz = function() {
+        if (confirm('Cancel quiz?')) {
+            clearInterval(gameTimerInterval);
+            document.getElementById('quizGameSection').classList.add('hidden');
+            document.getElementById('homePage').classList.add('active');
+        }
+    };
+
+    async function finishGameQuiz() {
+        clearInterval(gameTimerInterval);
+        const timeTaken = Math.floor((Date.now() - gameStartTime) / 1000);
+        const participants = gameQuizData.participants || [];
+        participants.push({
+            email: currentUser, nickname: userData?.nickname, name: userData?.name,
+            score: gameTotalScore, totalQuestions: gameQuestions.length, timeTaken, timestamp: Date.now()
+        });
+        await db.ref('quizzes/' + gameQuizId + '/participants').set(participants);
+        document.getElementById('quizGameSection').classList.add('hidden');
+        document.getElementById('quizResultSection').classList.remove('hidden');
+        document.getElementById('finalScore').innerHTML = `${gameTotalScore} / ${gameQuestions.length}`;
+        document.getElementById('earnedPoints').innerHTML = gameTotalScore;
+        const correctCount = gameUserAnswers.filter(a => a.isCorrect).length;
+        document.getElementById('correctCount').innerHTML = `✅ Correct: ${correctCount}/${gameQuestions.length}`;
+        loadHome(); renderQuizzes(); loadRankings();
+    }
+
+    window.closeQuizResult = function() {
+        document.getElementById('quizResultSection').classList.add('hidden');
+        document.getElementById('homePage').classList.add('active');
+    };
+
+    window.closeQuizModal = function() {
+        document.getElementById('quizPlayModal').classList.remove('active');
+    };
+
+    window.openTournamentModal = function(tournamentId) {
+        if (!currentUser) { alert('Login first!'); return; }
+        const t = allTournaments[tournamentId];
+        if (!t) return;
+        if ((t.registrations || []).some(r => r.email === currentUser)) {
+            if (t.privateDescription) {
+                document.getElementById('privateDescBody').innerText = t.privateDescription;
+                document.getElementById('privateModal').classList.add('active');
+            } else alert('Already registered!');
+            return;
+        }
+        currentTournamentId = tournamentId;
+        currentTournamentData = t;
+        document.getElementById('modalTitle').innerText = t.name;
+        document.getElementById('modalFee').innerText = t.entryFee > 0 ? 'Entry Fee: ₹' + t.entryFee : 'Free Entry';
+        document.getElementById('modalBalance').innerText = 'Balance: ₹' + (userData?.balance || 0);
+        document.getElementById('regModal').classList.add('active');
+    };
+
+    window.confirmRegistration = function() {
+        const nick = document.getElementById('regNickname').value.trim();
+        const uid = document.getElementById('regUID').value.trim();
+        if (!nick || !uid) { alert('Enter nickname and UID!'); return; }
+        const t = currentTournamentData;
+        const regs = t.registrations || [];
+        if (regs.length >= t.max) { alert('Tournament full!'); closeModal(); return; }
+        if (t.entryFee > 0 && (userData?.balance || 0) < t.entryFee) { alert(`Need ₹${t.entryFee}!`); return; }
+        regs.push({ email: currentUser, nickname: nick, uid, timestamp: Date.now() });
+        let newBalance = userData.balance || 0;
+        if (t.entryFee > 0) newBalance -= t.entryFee;
+        const userRegs = userData.registrations || [];
+        userRegs.push({ tourneyName: t.name, nickname: nick, uid });
+        db.ref('tournaments/' + currentTournamentId + '/registrations').set(regs);
+        db.ref('users/' + getKey(currentUser)).update({ balance: newBalance, registrations: userRegs });
+        showToast(`Registered for ${t.name}`);
+        closeModal();
+        if (t.privateDescription) {
+            document.getElementById('privateDescBody').innerText = t.privateDescription;
+            document.getElementById('privateModal').classList.add('active');
+        }
+    };
+
+    window.closeModal = function() {
+        document.getElementById('regModal').classList.remove('active');
+        document.getElementById('regNickname').value = '';
+        document.getElementById('regUID').value = '';
+    };
+
+    window.closePrivateModal = function() { document.getElementById('privateModal').classList.remove('active'); };
+
+    window.requestAddMoney = function() {
+        if (!currentUser) return alert('Login first!');
+        const upiId = document.getElementById('userUpiId').value.trim();
+        const amount = parseFloat(document.getElementById('addMoneyAmount').value);
+        if (!upiId) { alert('Enter UPI ID!'); return; }
+        if (isNaN(amount) || amount <= 0) { alert('Enter amount!'); return; }
+        db.ref('userMessages').push({ from: currentUser, upiId, amount, type: 'ADD_MONEY', timestamp: Date.now() });
+        alert(`Request sent! Pay ₹${amount} via QR.`);
+        showToast(`Request sent for ₹${amount}`);
+        document.getElementById('userUpiId').value = '';
+        document.getElementById('addMoneyAmount').value = '';
+    };
+
+    function renderNotifications(n) {
+        document.getElementById('notifList').innerHTML = n.length ? n.slice().reverse().map(x => `<div class="card">📌 ${x}</div>`).join('') : '<div class="card">No notifications</div>';
+    }
+
+    function renderMyRegs(r) {
+        document.getElementById('myRegistrations').innerHTML = r.length ? r.map(x => `<div class="my-reg-card">🎮 ${x.nickname} | ${x.tourneyName}</div>`).join('') : '<div class="card">No registrations</div>';
+    }
+
+    window.logout = function() { currentUser = null; userData = null; showPage('loginPage'); showToast('🔒 Logged out'); };
+    window.showPage = showPage;
+</script>
+</body>
+</html>

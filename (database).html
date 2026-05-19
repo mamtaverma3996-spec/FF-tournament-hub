@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Panel - FF Tournament</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e14 0%, #1a1f2e 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: white;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(20, 25, 32, 0.95);
+            border-radius: 25px;
+            padding: 20px;
+            border: 2px solid #00ff88;
+        }
+        h2 { color: #00ff88; text-align: center; margin: 15px 0; }
+        h2 i { margin-right: 10px; }
+        h3 { color: #ffd700; margin: 15px 0 8px 0; font-size: 14px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 5px 0;
+            background: #1e2430;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            margin: 4px 0;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            border: none;
+            border-radius: 8px;
+            color: black;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .btn-red { background: linear-gradient(135deg, #ff3860, #cc2255); color: white; }
+        .btn-gray { background: linear-gradient(135deg, #3a3f4b, #2a2f3b); color: white; }
+        .btn-orange { background: linear-gradient(135deg, #ff6b2b, #cc5511); color: white; }
+        .btn-green { background: linear-gradient(135deg, #00aa55, #008844); color: white; }
+        .btn-sm { width: 32%; display: inline-block; margin: 4px 0.5%; }
+        .row { display: flex; gap: 4%; flex-wrap: wrap; }
+        .card {
+            background: #1e2430;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 8px 0;
+            border-left: 4px solid #00ff88;
+            font-size: 13px;
+        }
+        .admin-card {
+            border-left: 4px solid #ff3860;
+            background: linear-gradient(135deg, #1e2430, #2a1a1a);
+        }
+        .box {
+            background: #0a0e14;
+            padding: 12px;
+            border-radius: 12px;
+            max-height: 450px;
+            overflow-y: auto;
+            margin: 8px 0;
+        }
+        .hidden { display: none; }
+        label { font-size: 12px; color: #aaa; display: block; margin-top: 8px; margin-bottom: 4px; }
+        .badge {
+            background: #ffd700;
+            color: black;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .badge-main { background: #ff3860; color: white; }
+        .stats {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #1e2430;
+            padding: 12px;
+            border-radius: 12px;
+            flex: 1;
+            text-align: center;
+            min-width: 100px;
+            border: 1px solid #00ff88;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #1e2430;
+            color: white;
+            margin: 0;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: black;
+        }
+        .search-box { margin-bottom: 10px; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #141920;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid #ffd700;
+        }
+        i { margin-right: 8px; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: black;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: fadeOut 3s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; bottom: 20px; }
+            80% { opacity: 1; bottom: 20px; }
+            100% { opacity: 0; bottom: 50px; visibility: hidden; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page active">
+        <h2><i class="fas fa-database"></i> DATABASE ACCESS</h2>
+        <label>Enter Password</label>
+        <input type="password" id="dbPassword" placeholder="Database Password">
+        <button onclick="checkDatabasePassword()">🔓 Access Database</button>
+        <button onclick="window.location.href='admin.html'" class="btn-red">← Back to Admin</button>
+    </div>
+
+    <!-- MAIN DATABASE PAGE -->
+    <div id="dbPage" class="page">
+        <h2><i class="fas fa-chart-line"></i> DATABASE MANAGER</h2>
+        
+        <div class="stats">
+            <div class="stat-card"><div class="stat-number" id="totalUsers">0</div><div><i class="fas fa-users"></i> Users</div></div>
+            <div class="stat-card"><div class="stat-number" id="totalTournaments">0</div><div><i class="fas fa-trophy"></i> Tournaments</div></div>
+            <div class="stat-card"><div class="stat-number" id="totalQuizzes">0</div><div><i class="fas fa-question-circle"></i> Quizzes</div></div>
+            <div class="stat-card"><div class="stat-number" id="totalAdmins">0</div><div><i class="fas fa-user-shield"></i> Admins</div></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn" onclick="showSection('users')"><i class="fas fa-users"></i> Users</button>
+            <button class="tab-btn" onclick="showSection('admins')"><i class="fas fa-user-shield"></i> Admins</button>
+            <button class="tab-btn" onclick="showSection('tournaments')"><i class="fas fa-trophy"></i> Tournaments</button>
+            <button class="tab-btn" onclick="showSection('quizzes')"><i class="fas fa-question-circle"></i> Quizzes</button>
+            <button class="tab-btn" onclick="showSection('withdrawals')"><i class="fas fa-money-bill"></i> Withdrawals</button>
+            <button class="tab-btn" onclick="showSection('messages')"><i class="fas fa-envelope"></i> Messages</button>
+        </div>
+
+        <!-- USERS SECTION -->
+        <div id="usersSection" class="hidden">
+            <div class="search-box"><input type="text" id="searchUser" placeholder="🔍 Search by email or name..." onkeyup="searchUsers()"></div>
+            <div class="box" id="usersList">Loading...</div>
+        </div>
+
+        <!-- ADMINS SECTION -->
+        <div id="adminsSection" class="hidden">
+            <div style="margin-bottom:15px;">
+                <button onclick="showAddAdminModal()" class="btn-green"><i class="fas fa-plus"></i> Add New Admin</button>
+            </div>
+            <div class="box" id="adminsList">Loading...</div>
+        </div>
+
+        <!-- TOURNAMENTS SECTION -->
+        <div id="tournamentsSection" class="hidden">
+            <div class="box" id="tournamentsList">Loading...</div>
+        </div>
+
+        <!-- QUIZZES SECTION -->
+        <div id="quizzesSection" class="hidden">
+            <div class="box" id="quizzesList">Loading...</div>
+        </div>
+
+        <!-- WITHDRAWALS SECTION -->
+        <div id="withdrawalsSection" class="hidden">
+            <div class="box" id="withdrawalsList">Loading...</div>
+        </div>
+
+        <!-- MESSAGES SECTION -->
+        <div id="messagesSection" class="hidden">
+            <div class="box" id="messagesListDB">Loading...</div>
+        </div>
+
+        <button onclick="logoutDatabase()" class="btn-red" style="margin-top:15px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</div>
+
+<!-- ADD ADMIN MODAL -->
+<div id="addAdminModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-user-plus"></i> Add New Admin</h3>
+        <label>Admin Code (Login ID)</label>
+        <input type="text" id="newAdminCode" placeholder="e.g., 12345">
+        <label>Admin Name</label>
+        <input type="text" id="newAdminName" placeholder="Full Name">
+        <label>Password</label>
+        <input type="text" id="newAdminPass" placeholder="Password">
+        <label>Admin Type</label>
+        <select id="newAdminType">
+            <option value="normal">Normal Admin</option>
+            <option value="main">Main Admin</option>
+        </select>
+        <div class="row">
+            <button onclick="addNewAdmin()" class="btn-sm btn-green">✅ Add</button>
+            <button onclick="closeAddAdminModal()" class="btn-sm btn-gray">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div id="changePassModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-key"></i> Change Password</h3>
+        <p id="changePassAdminName" style="color:#ffd700;"></p>
+        <label>New Password</label>
+        <input type="text" id="newPassword" placeholder="Enter new password">
+        <div class="row">
+            <button onclick="confirmChangePassword()" class="btn-sm btn-green">✅ Change</button>
+            <button onclick="closeChangePassModal()" class="btn-sm btn-gray">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- GIVE MONEY MODAL -->
+<div id="giveMoneyModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-coins"></i> Give Money to Admin</h3>
+        <p id="giveMoneyAdminName" style="color:#ffd700;"></p>
+        <label>Amount (₹)</label>
+        <input type="number" id="giveMoneyAmount" placeholder="Enter amount">
+        <div class="row">
+            <button onclick="confirmGiveMoney()" class="btn-sm btn-green">✅ Give</button>
+            <button onclick="closeGiveMoneyModal()" class="btn-sm btn-gray">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- REMOVE MONEY MODAL -->
+<div id="removeMoneyModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-minus-circle"></i> Remove Money from Admin</h3>
+        <p id="removeMoneyAdminName" style="color:#ffd700;"></p>
+        <p id="removeMoneyCurrentBalance" style="color:#00ff88; font-size:12px;"></p>
+        <label>Amount to Remove (₹)</label>
+        <input type="number" id="removeMoneyAmount" placeholder="Enter amount">
+        <div class="row">
+            <button onclick="confirmRemoveMoney()" class="btn-sm btn-orange">➖ Remove</button>
+            <button onclick="closeRemoveMoneyModal()" class="btn-sm btn-gray">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script>
+    // Updated Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyABpj0Ngi2CLSmY3JJAEVhLZ_kdJLUcK3M",
+        authDomain: "ff-tournament-by-amber.firebaseapp.com",
+        databaseURL: "https://ff-tournament-by-amber-default-rtdb.firebaseio.com",
+        projectId: "ff-tournament-by-amber",
+        storageBucket: "ff-tournament-by-amber.firebasestorage.app",
+        messagingSenderId: "762907965921",
+        appId: "1:762907965921:web:bdf4bc55dddcecac6dbaa0"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let allUsers = {};
+    let allTournaments = {};
+    let allQuizzes = {};
+    let allWithdrawals = {};
+    let allMessages = {};
+    let allAdmins = {};
+    let adminBalances = {};
+
+    const DATABASE_PASSWORD = "9889188608";
+
+    // Default Admins
+    const defaultAdmins = {
+        "3996": { name: "Admin 1 (Main)", main: true, password: "3996" },
+        "7554": { name: "Admin 2", main: false, password: "7554" },
+        "5204": { name: "Admin 3", main: false, password: "5204" },
+        "9889": { name: "Admin 4", main: false, password: "9889" },
+        "1886": { name: "Admin 5", main: false, password: "1886" },
+        "8114": { name: "Admin 6", main: false, password: "8114" },
+        "1886b": { name: "Admin 7", main: false, password: "1886" },
+        "8077": { name: "Admin 8", main: false, password: "8077" },
+        "8764": { name: "Admin 9", main: false, password: "8764" },
+        "pass": { name: "Admin 10", main: false, password: "pass" }
+    };
+
+    let currentAdminCodeForAction = null;
+    let currentAdminNameForAction = null;
+    let currentAdminBalanceForAction = null;
+
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function checkDatabasePassword() {
+        const pass = document.getElementById('dbPassword').value;
+        if (pass === DATABASE_PASSWORD) {
+            document.getElementById('loginPage').classList.remove('active');
+            document.getElementById('dbPage').classList.add('active');
+            loadAllData();
+            showSection('users');
+        } else {
+            alert('❌ Wrong password! Access denied.');
+        }
+    }
+
+    function loadAllData() {
+        // Load Users
+        db.ref('users').on('value', (snap) => {
+            allUsers = snap.val() || {};
+            document.getElementById('totalUsers').innerText = Object.keys(allUsers).length;
+            if (document.getElementById('usersSection').classList.contains('hidden') === false) renderUsers();
+        });
+
+        // Load Tournaments
+        db.ref('tournaments').on('value', (snap) => {
+            allTournaments = snap.val() || {};
+            document.getElementById('totalTournaments').innerText = Object.keys(allTournaments).length;
+            if (document.getElementById('tournamentsSection').classList.contains('hidden') === false) renderTournaments();
+        });
+
+        // Load Quizzes
+        db.ref('quizzes').on('value', (snap) => {
+            allQuizzes = snap.val() || {};
+            document.getElementById('totalQuizzes').innerText = Object.keys(allQuizzes).length;
+            if (document.getElementById('quizzesSection').classList.contains('hidden') === false) renderQuizzes();
+        });
+
+        // Load Withdrawals
+        db.ref('withdrawalRequests').on('value', (snap) => {
+            allWithdrawals = snap.val() || {};
+            if (document.getElementById('withdrawalsSection').classList.contains('hidden') === false) renderWithdrawals();
+        });
+
+        // Load Messages
+        db.ref('userMessages').on('value', (snap) => {
+            allMessages = snap.val() || {};
+            if (document.getElementById('messagesSection').classList.contains('hidden') === false) renderMessages();
+        });
+
+        // Load Admin Balances
+        db.ref('adminBalances').on('value', (snap) => {
+            adminBalances = snap.val() || {};
+            loadAdmins();
+        });
+
+        // Load Admin Passwords
+        db.ref('adminPasswords').on('value', (snap) => {
+            const savedPasswords = snap.val() || {};
+            allAdmins = JSON.parse(JSON.stringify(defaultAdmins));
+            Object.keys(savedPasswords).forEach(key => {
+                if (allAdmins[key]) allAdmins[key].password = savedPasswords[key];
+            });
+            document.getElementById('totalAdmins').innerText = Object.keys(allAdmins).length;
+            if (document.getElementById('adminsSection').classList.contains('hidden') === false) renderAdmins();
+        });
+    }
+
+    function loadAdmins() {}
+
+    // ============ RENDER ADMINS ============
+    function renderAdmins() {
+        const adminsArray = Object.entries(allAdmins);
+        if (adminsArray.length === 0) {
+            document.getElementById('adminsList').innerHTML = '<div class="card">No admins found</div>';
+            return;
+        }
+
+        let html = '';
+        adminsArray.forEach(([code, admin]) => {
+            const balance = adminBalances[code] || 0;
+            const isMain = admin.main;
+            html += `
+                <div class="card admin-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                        <div>
+                            <b><i class="fas fa-user-shield"></i> ${admin.name}</b>
+                            <span class="badge ${isMain ? 'badge-main' : ''}">${isMain ? '⭐ MAIN ADMIN' : 'Normal Admin'}</span>
+                        </div>
+                        <div style="color:#00ff88;">💰 ₹${balance}</div>
+                    </div>
+                    <div style="font-size:11px; color:#aaa; margin-top:5px;">
+                        <i class="fas fa-code"></i> Code: ${code} | 
+                        <i class="fas fa-key"></i> Password: ${admin.password}
+                    </div>
+                    <div class="row" style="margin-top:10px;">
+                        <button onclick="showChangePasswordModal('${code}', '${admin.name}')" class="btn-sm btn-orange" style="width:23%;"><i class="fas fa-key"></i> Change Pass</button>
+                        <button onclick="showGiveMoneyModal('${code}', '${admin.name}', ${balance})" class="btn-sm btn-green" style="width:23%;"><i class="fas fa-plus"></i> Give</button>
+                        <button onclick="showRemoveMoneyModal('${code}', '${admin.name}', ${balance})" class="btn-sm btn-orange" style="width:23%;"><i class="fas fa-minus"></i> Remove</button>
+                        ${!isMain ? `<button onclick="deleteAdmin('${code}', '${admin.name}')" class="btn-sm btn-red" style="width:23%;"><i class="fas fa-trash"></i> Delete</button>` : '<button disabled class="btn-sm btn-gray" style="width:23%;">Cannot Delete</button>'}
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('adminsList').innerHTML = html;
+    }
+
+    // ============ ADD NEW ADMIN ============
+    window.showAddAdminModal = function() {
+        document.getElementById('newAdminCode').value = '';
+        document.getElementById('newAdminName').value = '';
+        document.getElementById('newAdminPass').value = '';
+        document.getElementById('addAdminModal').classList.add('active');
+    };
+
+    window.closeAddAdminModal = function() {
+        document.getElementById('addAdminModal').classList.remove('active');
+    };
+
+    window.addNewAdmin = function() {
+        const code = document.getElementById('newAdminCode').value.trim();
+        const name = document.getElementById('newAdminName').value.trim();
+        const password = document.getElementById('newAdminPass').value.trim();
+        const type = document.getElementById('newAdminType').value;
+        
+        if (!code) { alert('❌ Enter admin code!'); return; }
+        if (!name) { alert('❌ Enter admin name!'); return; }
+        if (!password) { alert('❌ Enter password!'); return; }
+        
+        if (allAdmins[code]) {
+            alert('❌ Admin code already exists! Use a different code.');
+            return;
+        }
+        
+        allAdmins[code] = {
+            name: name,
+            main: (type === 'main'),
+            password: password
+        };
+        
+        db.ref('adminPasswords/' + code).set(password);
+        db.ref('adminBalances/' + code).set(0);
+        
+        alert(`✅ New admin added!\nCode: ${code}\nName: ${name}\nPassword: ${password}\nType: ${type === 'main' ? 'Main Admin' : 'Normal Admin'}`);
+        closeAddAdminModal();
+        renderAdmins();
+        document.getElementById('totalAdmins').innerText = Object.keys(allAdmins).length;
+    };
+
+    // ============ DELETE ADMIN ============
+    window.deleteAdmin = function(code, name) {
+        if (confirm(`⚠️ Delete admin "${name}" (${code})?\n\nThis cannot be undone!`)) {
+            delete allAdmins[code];
+            db.ref('adminPasswords/' + code).remove();
+            db.ref('adminBalances/' + code).remove();
+            alert(`✅ Admin ${name} deleted!`);
+            renderAdmins();
+            document.getElementById('totalAdmins').innerText = Object.keys(allAdmins).length;
+        }
+    };
+
+    // ============ CHANGE PASSWORD ============
+    window.showChangePasswordModal = function(code, name) {
+        currentAdminCodeForAction = code;
+        currentAdminNameForAction = name;
+        document.getElementById('changePassAdminName').innerHTML = `Admin: ${name} (${code})`;
+        document.getElementById('newPassword').value = '';
+        document.getElementById('changePassModal').classList.add('active');
+    };
+
+    window.closeChangePassModal = function() {
+        document.getElementById('changePassModal').classList.remove('active');
+        currentAdminCodeForAction = null;
+    };
+
+    window.confirmChangePassword = function() {
+        const newPass = document.getElementById('newPassword').value.trim();
+        if (!newPass) {
+            alert('❌ Enter new password!');
+            return;
+        }
+        
+        if (allAdmins[currentAdminCodeForAction]) {
+            allAdmins[currentAdminCodeForAction].password = newPass;
+            db.ref('adminPasswords/' + currentAdminCodeForAction).set(newPass);
+            alert(`✅ Password changed for ${currentAdminNameForAction}\nNew Password: ${newPass}`);
+            closeChangePassModal();
+            renderAdmins();
+        } else {
+            alert('Admin not found!');
+            closeChangePassModal();
+        }
+    };
+
+    // ============ GIVE MONEY ============
+    window.showGiveMoneyModal = function(code, name, currentBalance) {
+        currentAdminCodeForAction = code;
+        currentAdminNameForAction = name;
+        currentAdminBalanceForAction = currentBalance;
+        document.getElementById('giveMoneyAdminName').innerHTML = `Admin: ${name} (${code})<br>Current Balance: ₹${currentBalance}`;
+        document.getElementById('giveMoneyAmount').value = '';
+        document.getElementById('giveMoneyModal').classList.add('active');
+    };
+
+    window.closeGiveMoneyModal = function() {
+        document.getElementById('giveMoneyModal').classList.remove('active');
+        currentAdminCodeForAction = null;
+    };
+
+    window.confirmGiveMoney = function() {
+        const amount = parseInt(document.getElementById('giveMoneyAmount').value);
+        if (isNaN(amount) || amount <= 0) {
+            alert('❌ Enter valid amount!');
+            return;
+        }
+        
+        const newBalance = (currentAdminBalanceForAction || 0) + amount;
+        db.ref('adminBalances/' + currentAdminCodeForAction).set(newBalance);
+        alert(`✅ Added ₹${amount} to ${currentAdminNameForAction}\nNew Balance: ₹${newBalance}`);
+        closeGiveMoneyModal();
+        renderAdmins();
+    };
+
+    // ============ REMOVE MONEY ============
+    window.showRemoveMoneyModal = function(code, name, currentBalance) {
+        currentAdminCodeForAction = code;
+        currentAdminNameForAction = name;
+        currentAdminBalanceForAction = currentBalance;
+        document.getElementById('removeMoneyAdminName').innerHTML = `Admin: ${name} (${code})`;
+        document.getElementById('removeMoneyCurrentBalance').innerHTML = `Current Balance: ₹${currentBalance}`;
+        document.getElementById('removeMoneyAmount').value = '';
+        document.getElementById('removeMoneyModal').classList.add('active');
+    };
+
+    window.closeRemoveMoneyModal = function() {
+        document.getElementById('removeMoneyModal').classList.remove('active');
+        currentAdminCodeForAction = null;
+    };
+
+    window.confirmRemoveMoney = function() {
+        const amount = parseInt(document.getElementById('removeMoneyAmount').value);
+        if (isNaN(amount) || amount <= 0) {
+            alert('❌ Enter valid amount!');
+            return;
+        }
+        
+        if (amount > (currentAdminBalanceForAction || 0)) {
+            alert(`❌ Cannot remove ₹${amount}. Admin only has ₹${currentAdminBalanceForAction}`);
+            return;
+        }
+        
+        const newBalance = (currentAdminBalanceForAction || 0) - amount;
+        db.ref('adminBalances/' + currentAdminCodeForAction).set(newBalance);
+        alert(`✅ Removed ₹${amount} from ${currentAdminNameForAction}\nNew Balance: ₹${newBalance}`);
+        closeRemoveMoneyModal();
+        renderAdmins();
+    };
+
+    // ============ RENDER USERS ============
+    function renderUsers() {
+        const searchTerm = document.getElementById('searchUser')?.value.toLowerCase() || '';
+        const filtered = Object.entries(allUsers).filter(([key, user]) => 
+            (user.email || '').toLowerCase().includes(searchTerm) || 
+            (user.name || '').toLowerCase().includes(searchTerm) ||
+            (user.nickname || '').toLowerCase().includes(searchTerm)
+        );
+        
+        if (filtered.length === 0) {
+            document.getElementById('usersList').innerHTML = '<div class="card">No users found</div>';
+            return;
+        }
+
+        let html = '';
+        filtered.forEach(([key, user]) => {
+            html += `
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div><b>${user.name || 'No Name'}</b> <span class="badge">${user.nickname || 'No Nickname'}</span></div>
+                        <div style="color:#00ff88;">₹${user.balance || 0}</div>
+                    </div>
+                    <div style="font-size:11px; color:#aaa; margin-top:5px;">📧 ${user.email}<br>🏆 Tournaments: ${(user.registrations || []).length} | 🎯 Quizzes: ${(user.quizzesPlayed || []).length}</div>
+                    <div class="row" style="margin-top:8px;">
+                        <button onclick="addMoneyToUser('${key}', ${user.balance || 0})" style="background:#00aa55; width:32%;">➕ Add</button>
+                        <button onclick="removeMoneyFromUser('${key}', ${user.balance || 0})" style="background:#ff6b2b; width:32%;">➖ Remove</button>
+                        <button onclick="deleteUser('${key}')" style="background:#ff3860; width:32%;">🗑️ Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('usersList').innerHTML = html;
+    }
+
+    window.searchUsers = function() { renderUsers(); };
+
+    window.addMoneyToUser = function(key, currentBalance) {
+        const amount = prompt('Enter amount to ADD:', '100');
+        if (amount && !isNaN(amount) && parseInt(amount) > 0) {
+            const newBalance = currentBalance + parseInt(amount);
+            db.ref('users/' + key).update({ 
+                balance: newBalance,
+                notifications: [...(allUsers[key]?.notifications || []), `💰 Admin added ₹${amount} to your wallet`]
+            });
+            alert(`✅ Added ₹${amount}`);
+            renderUsers();
+        }
+    };
+
+    window.removeMoneyFromUser = function(key, currentBalance) {
+        const amount = prompt('Enter amount to REMOVE:', '50');
+        if (amount && !isNaN(amount) && parseInt(amount) > 0) {
+            if (parseInt(amount) > currentBalance) { alert('❌ Amount exceeds balance!'); return; }
+            const newBalance = currentBalance - parseInt(amount);
+            db.ref('users/' + key).update({ 
+                balance: newBalance,
+                notifications: [...(allUsers[key]?.notifications || []), `⚠️ Admin removed ₹${amount} from your wallet`]
+            });
+            alert(`✅ Removed ₹${amount}`);
+            renderUsers();
+        }
+    };
+
+    window.deleteUser = function(key) {
+        if (confirm('⚠️ Delete this user permanently? This cannot be undone!')) {
+            db.ref('users/' + key).remove();
+            alert('✅ User deleted');
+            renderUsers();
+        }
+    };
+
+    // ============ RENDER TOURNAMENTS ============
+    function renderTournaments() {
+        const arr = Object.keys(allTournaments).map(key => ({ id: key, ...allTournaments[key] }));
+        if (arr.length === 0) { document.getElementById('tournamentsList').innerHTML = '<div class="card">No tournaments</div>'; return; }
+        let html = '';
+        arr.forEach(t => {
+            html += `<div class="card"><b>🏆 ${t.name}</b><br>Entry: ₹${t.entryFee || 0} | 👥 ${(t.registrations || []).length}/${t.max || 0}<br><button onclick="deleteTournament('${t.id}')" class="btn-red">Delete</button></div>`;
+        });
+        document.getElementById('tournamentsList').innerHTML = html;
+    }
+
+    window.deleteTournament = function(id) {
+        if (confirm('Delete tournament?')) {
+            db.ref('tournaments/' + id).remove();
+            showToast('Tournament deleted');
+            renderTournaments();
+        }
+    };
+
+    // ============ RENDER QUIZZES ============
+    function renderQuizzes() {
+        const arr = Object.keys(allQuizzes).map(key => ({ id: key, ...allQuizzes[key] }));
+        if (arr.length === 0) { document.getElementById('quizzesList').innerHTML = '<div class="card">No quizzes</div>'; return; }
+        let html = '';
+        arr.forEach(q => {
+            const topScorers = (q.participants || []).sort((a,b) => b.score - a.score).slice(0, 3);
+            html += `<div class="card"><b>🎯 ${q.name}</b><br>Entry: ₹${q.entryFee || 0} | 👥 ${(q.participants || []).length}/${q.maxPlayers || 0}<br>🏆 Top: ${topScorers.map(p => `${p.nickname}(${p.score})`).join(', ') || 'None'}<br><button onclick="deleteQuiz('${q.id}')" class="btn-red">Delete</button></div>`;
+        });
+        document.getElementById('quizzesList').innerHTML = html;
+    }
+
+    window.deleteQuiz = function(id) {
+        if (confirm('Delete quiz?')) {
+            db.ref('quizzes/' + id).remove();
+            showToast('Quiz deleted');
+            renderQuizzes();
+        }
+    };
+
+    // ============ RENDER WITHDRAWALS ============
+    function renderWithdrawals() {
+        const arr = Object.keys(allWithdrawals).map(key => ({ id: key, ...allWithdrawals[key] }));
+        if (arr.length === 0) { document.getElementById('withdrawalsList').innerHTML = '<div class="card">No withdrawals</div>'; return; }
+        let html = '';
+        arr.forEach(w => {
+            html += `<div class="card"><b>🏦 UPI Transfer</b> - ₹${w.amount}<br>User: ${w.userEmail}<br>UPI: ${w.upiId}<br>Status: ${w.status}<br><button onclick="deleteWithdrawal('${w.id}')" class="btn-red">Delete</button></div>`;
+        });
+        document.getElementById('withdrawalsList').innerHTML = html;
+    }
+
+    window.deleteWithdrawal = function(id) {
+        if (confirm('Delete withdrawal request?')) {
+            db.ref('withdrawalRequests/' + id).remove();
+            showToast('Withdrawal deleted');
+            renderWithdrawals();
+        }
+    };
+
+    // ============ RENDER MESSAGES ============
+    function renderMessages() {
+        const arr = Object.keys(allMessages).map(key => ({ id: key, ...allMessages[key] }));
+        if (arr.length === 0) { document.getElementById('messagesListDB').innerHTML = '<div class="card">No messages</div>'; return; }
+        let html = '';
+        arr.reverse().forEach(m => {
+            html += `<div class="card"><b>📧 ${m.from}</b><br>💰 ₹${m.amount}<br>🏦 ${m.upiId}<br>🕐 ${new Date(m.timestamp).toLocaleString()}<br><button onclick="deleteMessage('${m.id}')" class="btn-red">Delete</button></div>`;
+        });
+        document.getElementById('messagesListDB').innerHTML = html;
+    }
+
+    window.deleteMessage = function(id) {
+        if (confirm('Delete message?')) {
+            db.ref('userMessages/' + id).remove();
+            showToast('Message deleted');
+            renderMessages();
+        }
+    };
+
+    // ============ SECTION HANDLER ============
+    function showSection(section) {
+        document.getElementById('usersSection').classList.add('hidden');
+        document.getElementById('adminsSection').classList.add('hidden');
+        document.getElementById('tournamentsSection').classList.add('hidden');
+        document.getElementById('quizzesSection').classList.add('hidden');
+        document.getElementById('withdrawalsSection').classList.add('hidden');
+        document.getElementById('messagesSection').classList.add('hidden');
+        
+        document.getElementById(section + 'Section').classList.remove('hidden');
+        
+        const tabs = ['users', 'admins', 'tournaments', 'quizzes', 'withdrawals', 'messages'];
+        tabs.forEach(tab => {
+            const btn = document.querySelector(`.tab-btn[onclick="showSection('${tab}')"]`);
+            if (btn) {
+                if (tab === section) btn.classList.add('active');
+                else btn.classList.remove('active');
+            }
+        });
+        
+        if (section === 'users') renderUsers();
+        if (section === 'admins') renderAdmins();
+        if (section === 'tournaments') renderTournaments();
+        if (section === 'quizzes') renderQuizzes();
+        if (section === 'withdrawals') renderWithdrawals();
+        if (section === 'messages') renderMessages();
+    }
+
+    function logoutDatabase() {
+        document.getElementById('dbPage').classList.remove('active');
+        document.getElementById('loginPage').classList.add('active');
+        document.getElementById('dbPassword').value = '';
+    }
+
+    window.showSection = showSection;
+    window.logoutDatabase = logoutDatabase;
+    window.checkDatabasePassword = checkDatabasePassword;
+</script>
+</body>
+</html>

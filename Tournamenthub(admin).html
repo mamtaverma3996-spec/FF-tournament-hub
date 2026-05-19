@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Tournament - Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e14 0%, #1a1f2e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            color: white;
+        }
+        .container {
+            width: 100%;
+            max-width: 550px;
+            background: rgba(20, 25, 32, 0.95);
+            border-radius: 25px;
+            padding: 20px;
+            border: 2px solid #ff3860;
+            position: relative;
+        }
+        .sync-dot {
+            position: absolute;
+            top: 15px; right: 15px;
+            width: 10px; height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        h2 { color: #ff3860; text-align: center; margin: 15px 0; }
+        h2 i { margin-right: 10px; }
+        h3 { color: #ffd700; font-size: 14px; margin: 15px 0 8px 0; }
+        .page { display: none; }
+        .page.active { display: block; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 5px 0;
+            background: #1e2430;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            margin: 4px 0;
+            background: linear-gradient(135deg, #ff3860, #ff6b2b);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .btn-gray { background: #3a3f4b; }
+        .btn-green { background: #00aa55; }
+        .btn-sm { width: 48%; display: inline-block; }
+        .row { display: flex; gap: 4%; flex-wrap: wrap; }
+        .balance {
+            background: #0a2a0a;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 16px;
+            color: #00ff88;
+            font-weight: bold;
+            margin: 8px 0;
+            border: 1px solid #00ff88;
+        }
+        .card {
+            background: #1e2430;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 8px 0;
+            border-left: 4px solid #ff3860;
+            font-size: 12px;
+        }
+        .box {
+            background: #0a0e14;
+            padding: 12px;
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 8px 0;
+        }
+        .hidden { display: none; }
+        label { font-size: 12px; color: #aaa; display: block; margin-top: 8px; }
+        .badge {
+            background: #ffd700;
+            color: black;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .main-admin-only {
+            background: #ffd70020;
+            border: 1px solid #ffd700;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            margin: 10px 0;
+            color: #ffd700;
+            font-size: 12px;
+        }
+        i { margin-right: 8px; }
+        .preview-img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+            max-height: 200px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: black;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: fadeOut 3s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; bottom: 20px; }
+            80% { opacity: 1; bottom: 20px; }
+            100% { opacity: 0; bottom: 50px; visibility: hidden; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sync-dot" id="syncDot"></div>
+
+    <!-- LOGIN -->
+    <div id="loginPage" class="page active">
+        <h2><i class="fas fa-crown"></i> ADMIN LOGIN</h2>
+        <label>Select Admin</label>
+        <select id="adminSelect">
+            <option value="">-- Choose --</option>
+            <option value="3996">⭐ Admin 1 (Main)</option>
+            <option value="7554">Admin 2</option>
+            <option value="5204">Admin 3</option>
+            <option value="9889">Admin 4</option>
+            <option value="1886">Admin 5</option>
+            <option value="8114">Admin 6</option>
+            <option value="1886b">Admin 7</option>
+            <option value="8077">Admin 8</option>
+            <option value="8764">Admin 9</option>
+            <option value="pass">Admin 10</option>
+        </select>
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="Password">
+        <button onclick="adminLogin()"><i class="fas fa-key"></i> Access Panel</button>
+        <button onclick="window.location.href='database.html'" class="btn-gray"><i class="fas fa-database"></i> Database</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardPage" class="page">
+        <h2><i class="fas fa-tachometer-alt"></i> ADMIN PANEL</h2>
+        <div style="text-align:center;">
+            <span id="adminName" style="background:#ff3860;padding:5px 15px;border-radius:20px;"><i class="fas fa-user-shield"></i> Admin</span>
+            <span class="badge" id="mainBadge" style="display:none;">⭐ MAIN</span>
+        </div>
+        <div class="balance">
+            <i class="fas fa-coins"></i> Balance: ₹<span id="adminBal">0</span>
+            <span class="badge" id="unlimBadge" style="display:none;">∞ UNLIMITED</span>
+        </div>
+        
+        <button onclick="showPage('createTournamentPage')"><i class="fas fa-trophy"></i> Create Tournament</button>
+        <button onclick="showPage('manageTournamentsPage')"><i class="fas fa-list"></i> Manage Tournaments</button>
+        
+        <div id="quizSectionForMain" style="display:none;">
+            <div class="main-admin-only"><i class="fas fa-star"></i> MAIN ADMIN ONLY</div>
+            <button onclick="showPage('createQuizPage')" style="background: #ffd700; color:black;"><i class="fas fa-plus"></i> Create Quiz</button>
+            <button onclick="showPage('manageQuizPage')"><i class="fas fa-list"></i> Manage Quizzes</button>
+        </div>
+        
+        <button onclick="showPage('withdrawRequestsPage')"><i class="fas fa-money-bill"></i> Withdraw Requests</button>
+        <button onclick="showPage('sendMoneyPage')"><i class="fas fa-paper-plane"></i> Send Money</button>
+        
+        <!-- NEW BUTTONS -->
+        <button onclick="showPage('sendPhotoPage')" class="btn-green"><i class="fas fa-image"></i> 📸 Send Photo to All</button>
+        <button onclick="showPage('personalMessagePage')"><i class="fas fa-envelope"></i> ✉️ Personal Message</button>
+        
+        <button onclick="showPage('communityPage')"><i class="fas fa-bullhorn"></i> Announcement</button>
+        <button onclick="showPage('messagesPage')"><i class="fas fa-inbox"></i> User Messages</button>
+        <button class="btn-gray" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <!-- SEND PHOTO PAGE -->
+    <div id="sendPhotoPage" class="page">
+        <h2><i class="fas fa-image"></i> SEND PHOTO TO ALL USERS</h2>
+        <div class="balance">📸 Select a photo to send to all users</div>
+        
+        <label>Select Photo</label>
+        <input type="file" id="photoFile" accept="image/*" onchange="previewPhoto()">
+        
+        <div id="photoPreview" style="text-align:center;"></div>
+        
+        <label>Caption (Optional)</label>
+        <textarea id="photoCaption" placeholder="Write something with the photo..." rows="3"></textarea>
+        
+        <button onclick="sendPhotoToAll()"><i class="fas fa-paper-plane"></i> Send Photo to All Users</button>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- PERSONAL MESSAGE PAGE -->
+    <div id="personalMessagePage" class="page">
+        <h2><i class="fas fa-envelope"></i> PERSONAL MESSAGE</h2>
+        <div class="balance">✉️ Send private message to a specific user</div>
+        
+        <label>User Email</label>
+        <input type="email" id="personalMsgEmail" placeholder="Enter user email">
+        
+        <label>Message</label>
+        <textarea id="personalMsgContent" placeholder="Type your message here..." rows="5"></textarea>
+        
+        <button onclick="sendPersonalMessage()"><i class="fas fa-paper-plane"></i> Send Message</button>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- WITHDRAW REQUESTS PAGE -->
+    <div id="withdrawRequestsPage" class="page">
+        <h2><i class="fas fa-money-bill"></i> WITHDRAW REQUESTS</h2>
+        <div class="box" id="withdrawRequestsList">Loading...</div>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- CREATE TOURNAMENT -->
+    <div id="createTournamentPage" class="page">
+        <h2><i class="fas fa-trophy"></i> CREATE TOURNAMENT</h2>
+        <input type="text" id="tName" placeholder="Tournament Name">
+        <input type="number" id="tFee" placeholder="Entry Fee" value="0">
+        <input type="number" id="tMax" placeholder="Max Players">
+        <input type="date" id="tDate">
+        <input type="time" id="tTime">
+        <textarea id="tPublicDesc" placeholder="Public Description" rows="2"></textarea>
+        <textarea id="tPrivateDesc" placeholder="Private Description" rows="2"></textarea>
+        <button onclick="createTournament()"><i class="fas fa-plus"></i> Create</button>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- MANAGE TOURNAMENTS -->
+    <div id="manageTournamentsPage" class="page">
+        <h2><i class="fas fa-list"></i> MANAGE TOURNAMENTS</h2>
+        <div class="box" id="manageTournamentsList">Loading...</div>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- CREATE QUIZ -->
+    <div id="createQuizPage" class="page">
+        <h2><i class="fas fa-plus"></i> CREATE QUIZ</h2>
+        <div class="main-admin-only">Only Main Admin can create quizzes</div>
+        <input type="text" id="quizName" placeholder="Quiz Name">
+        <input type="number" id="quizEntryFee" placeholder="Entry Fee" value="10">
+        <input type="number" id="quizMaxPlayers" placeholder="Max Players">
+        <textarea id="quizPublicDesc" placeholder="Public Description" rows="2"></textarea>
+        <textarea id="quizPrivateDesc" placeholder="Private Description" rows="2"></textarea>
+        <h3>Questions (Add 10)</h3>
+        <div id="questionsContainer"></div>
+        <button onclick="addQuestion()" class="btn-gray"><i class="fas fa-plus"></i> Add Question</button>
+        <button onclick="uploadQuiz()" style="background:#ffd700; color:black; margin-top:10px;"><i class="fas fa-upload"></i> Upload Quiz</button>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- MANAGE QUIZZES -->
+    <div id="manageQuizPage" class="page">
+        <h2><i class="fas fa-list"></i> MANAGE QUIZZES</h2>
+        <div class="box" id="manageQuizzesList">Loading...</div>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- SEND MONEY -->
+    <div id="sendMoneyPage" class="page">
+        <h2>💸 SEND MONEY</h2>
+        <div class="balance">Balance: ₹<span id="sendBal">0</span></div>
+        <input type="email" id="sendEmail" placeholder="User Email">
+        <input type="number" id="sendAmount" placeholder="Amount">
+        <button onclick="sendMoney()">Send</button>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- ANNOUNCEMENT -->
+    <div id="communityPage" class="page">
+        <h2>📢 ANNOUNCEMENT</h2>
+        <textarea id="communityMsg" rows="4"></textarea>
+        <button onclick="sendCommunity()">Send to All</button>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+
+    <!-- MESSAGES -->
+    <div id="messagesPage" class="page">
+        <h2>📩 USER MESSAGES</h2>
+        <div class="box" id="messagesList">Loading...</div>
+        <button class="btn-gray" onclick="showPage('dashboardPage')">← Back</button>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage-compat.js"></script>
+<script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyABpj0Ngi2CLSmY3JJAEVhLZ_kdJLUcK3M",
+  authDomain: "ff-tournament-by-amber.firebaseapp.com",
+  databaseURL: "https://ff-tournament-by-amber-default-rtdb.firebaseio.com",
+  projectId: "ff-tournament-by-amber",
+  storageBucket: "ff-tournament-by-amber.firebasestorage.app",
+  messagingSenderId: "762907965921",
+  appId: "1:762907965921:web:bdf4bc55dddcecac6dbaa0"
+};
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const storage = firebase.storage();
+
+    let currentAdmin = null;
+    let currentAdminKey = null;
+    let allUsers = {};
+    let allTournaments = {};
+    let allQuizzes = {};
+    let adminBalances = {};
+    let questions = [];
+    let selectedPhotoFile = null;
+
+    const admins = {
+        "3996": { name: "Admin 1", main: true, password: "3996" },
+        "7554": { name: "Admin 2", main: false, password: "7554" },
+        "5204": { name: "Admin 3", main: false, password: "5204" },
+        "9889": { name: "Admin 4", main: false, password: "9889" },
+        "1886": { name: "Admin 5", main: false, password: "1886" },
+        "8114": { name: "Admin 6", main: false, password: "8114" },
+        "1886b": { name: "Admin 7", main: false, password: "1886" },
+        "8077": { name: "Admin 8", main: false, password: "8077" },
+        "8764": { name: "Admin 9", main: false, password: "8764" },
+        "pass": { name: "Admin 10", main: false, password: "pass" }
+    };
+
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'withdrawRequestsPage') loadWithdrawRequests();
+        if (id === 'manageTournamentsPage') loadManageTournaments();
+        if (id === 'manageQuizPage') loadManageQuizzes();
+        if (id === 'messagesPage') loadMessages();
+        if (id === 'sendMoneyPage') updateSendMoney();
+    }
+
+    function getKey(email) {
+        return email.replace(/\./g, '_').replace(/@/g, '_at_');
+    }
+
+    window.adminLogin = function() {
+        const sel = document.getElementById('adminSelect').value;
+        const pass = document.getElementById('adminPass').value;
+        if (!sel) return alert('Select admin!');
+        if (pass !== admins[sel].password) return alert('Wrong password!');
+        currentAdmin = admins[sel];
+        currentAdminKey = sel;
+        db.ref('users').on('value', snap => { allUsers = snap.val() || {}; });
+        db.ref('tournaments').on('value', snap => { allTournaments = snap.val() || {}; });
+        db.ref('quizzes').on('value', snap => { allQuizzes = snap.val() || {}; });
+        db.ref('adminBalances').on('value', snap => { adminBalances = snap.val() || {}; updateDashboard(); });
+        updateDashboard();
+        showPage('dashboardPage');
+        showToast('✅ Welcome ' + currentAdmin.name);
+    };
+
+    function updateDashboard() {
+        if (!currentAdmin) return;
+        document.getElementById('adminName').innerHTML = `<i class="fas fa-user-shield"></i> ${currentAdmin.name}`;
+        document.getElementById('mainBadge').style.display = currentAdmin.main ? 'inline-block' : 'none';
+        document.getElementById('unlimBadge').style.display = currentAdmin.main ? 'inline-block' : 'none';
+        document.getElementById('adminBal').innerText = currentAdmin.main ? '∞' : (adminBalances[currentAdminKey] || 0);
+        const quizSection = document.getElementById('quizSectionForMain');
+        if (quizSection) quizSection.style.display = currentAdmin.main ? 'block' : 'none';
+    }
+
+    function updateSendMoney() {
+        document.getElementById('sendBal').innerText = currentAdmin?.main ? '∞' : (adminBalances[currentAdminKey] || 0);
+    }
+
+    // ============ SEND PHOTO TO ALL USERS ============
+    window.previewPhoto = function() {
+        const file = document.getElementById('photoFile').files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('photoPreview').innerHTML = `<img src="${e.target.result}" class="preview-img" style="max-width:100%; border-radius:10px;">`;
+            };
+            reader.readAsDataURL(file);
+            selectedPhotoFile = file;
+        }
+    };
+
+    window.sendPhotoToAll = async function() {
+        if (!currentAdmin) return alert('Login first!');
+        const file = document.getElementById('photoFile').files[0];
+        const caption = document.getElementById('photoCaption').value.trim();
+        
+        if (!file) {
+            alert('Please select a photo first!');
+            return;
+        }
+        
+        showToast('📤 Uploading photo...');
+        
+        try {
+            const fileName = `admin_photos/${Date.now()}_${file.name}`;
+            const storageRef = storage.ref(fileName);
+            await storageRef.put(file);
+            const photoUrl = await storageRef.getDownloadURL();
+            
+            const photoData = {
+                url: photoUrl,
+                caption: caption || 'New photo from admin',
+                from: currentAdmin.name,
+                timestamp: Date.now()
+            };
+            
+            let sentCount = 0;
+            for (const [key, user] of Object.entries(allUsers)) {
+                await db.ref('users/' + key + '/photos').push(photoData);
+                const notifications = user.notifications || [];
+                notifications.push(`📸 New photo from admin: ${caption || 'Click to view'}`);
+                await db.ref('users/' + key + '/notifications').set(notifications);
+                sentCount++;
+            }
+            
+            alert(`✅ Photo sent to ${sentCount} users successfully!`);
+            showToast(`Photo sent to ${sentCount} users`);
+            document.getElementById('photoFile').value = '';
+            document.getElementById('photoCaption').value = '';
+            document.getElementById('photoPreview').innerHTML = '';
+            showPage('dashboardPage');
+        } catch (error) {
+            alert('Error sending photo: ' + error.message);
+        }
+    };
+
+    // ============ SEND PERSONAL MESSAGE ============
+    window.sendPersonalMessage = async function() {
+        if (!currentAdmin) return alert('Login first!');
+        
+        const userEmail = document.getElementById('personalMsgEmail').value.trim();
+        const message = document.getElementById('personalMsgContent').value.trim();
+        
+        if (!userEmail) {
+            alert('Please enter user email!');
+            return;
+        }
+        if (!message) {
+            alert('Please enter a message!');
+            return;
+        }
+        
+        const userKey = getKey(userEmail);
+        const userSnap = await db.ref('users/' + userKey).once('value');
+        
+        if (!userSnap.exists()) {
+            alert('❌ User not found with this email!');
+            return;
+        }
+        
+        const user = userSnap.val();
+        const notifications = user.notifications || [];
+        notifications.push(`📩 Personal message from ${currentAdmin.name}: ${message}`);
+        
+        await db.ref('users/' + userKey + '/notifications').set(notifications);
+        
+        await db.ref('adminPersonalMessages/' + userKey).push({
+            message: message,
+            from: currentAdmin.name,
+            timestamp: Date.now()
+        });
+        
+        alert(`✅ Personal message sent to ${userEmail}`);
+        showToast(`Message sent to ${userEmail}`);
+        
+        document.getElementById('personalMsgEmail').value = '';
+        document.getElementById('personalMsgContent').value = '';
+        showPage('dashboardPage');
+    };
+
+    // ============ WITHDRAW REQUESTS ============
+    function loadWithdrawRequests() {
+        db.ref('withdrawalRequests').on('value', snap => {
+            const requests = snap.val();
+            if (!requests) {
+                document.getElementById('withdrawRequestsList').innerHTML = '<div class="card">No requests</div>';
+                return;
+            }
+            let html = '';
+            Object.keys(requests).forEach(key => {
+                const r = requests[key];
+                html += `<div class="card">
+                    <b>${r.type === 'UPI' ? '🏦 UPI' : '🎫 Redeem'}</b><br>
+                    User: ${r.userEmail}<br>
+                    Amount: ₹${r.amount}<br>
+                    ${r.upiId ? `UPI: ${r.upiId}<br>` : ''}
+                    Status: <span style="color:#ffd700;">${r.status}</span><br>
+                    <button onclick="approveWithdraw('${key}', ${r.amount}, '${r.userEmail}')" class="btn-sm btn-green" style="width:48%;">✅ Approve</button>
+                    <button onclick="rejectWithdraw('${key}', '${r.userEmail}')" class="btn-sm btn-red" style="width:48%;">❌ Reject</button>
+                </div>`;
+            });
+            document.getElementById('withdrawRequestsList').innerHTML = html;
+        });
+    }
+
+    window.approveWithdraw = function(requestId, amount, userEmail) {
+        if (confirm(`Approve ₹${amount} withdrawal for ${userEmail}?`)) {
+            db.ref('withdrawalRequests/' + requestId).update({ status: 'approved', approvedAt: Date.now() });
+            showToast(`Approved ₹${amount} for ${userEmail}`);
+        }
+    };
+
+    window.rejectWithdraw = function(requestId, userEmail) {
+        if (confirm(`Reject withdrawal for ${userEmail}?`)) {
+            db.ref('withdrawalRequests/' + requestId).update({ status: 'rejected', rejectedAt: Date.now() });
+            showToast(`Rejected request for ${userEmail}`);
+        }
+    };
+
+    // ============ QUIZ ============
+    window.addQuestion = function() {
+        const idx = questions.length;
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.id = `q_${idx}`;
+        div.innerHTML = `
+            <input type="text" id="qtext_${idx}" placeholder="Question ${idx+1}">
+            <div class="row"><input type="text" id="opta_${idx}" placeholder="Option A"><input type="text" id="optb_${idx}" placeholder="Option B"></div>
+            <div class="row"><input type="text" id="optc_${idx}" placeholder="Option C"><input type="text" id="optd_${idx}" placeholder="Option D"></div>
+            <select id="correct_${idx}"><option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="d">D</option></select>
+            <button onclick="removeQuestion(${idx})" class="btn-red" style="margin-top:5px;">Remove</button>
+        `;
+        document.getElementById('questionsContainer').appendChild(div);
+        questions.push(idx);
+    };
+
+    window.removeQuestion = function(idx) {
+        document.getElementById(`q_${idx}`).remove();
+        questions = questions.filter(i => i !== idx);
+    };
+
+    window.uploadQuiz = async function() {
+        if (!currentAdmin || !currentAdmin.main) { alert('Only Main Admin can create quizzes!'); return; }
+        const name = document.getElementById('quizName').value.trim();
+        const entryFee = parseInt(document.getElementById('quizEntryFee').value) || 0;
+        const maxPlayers = parseInt(document.getElementById('quizMaxPlayers').value);
+        if (!name || !maxPlayers) { alert('Fill all fields!'); return; }
+        const allQuestions = [];
+        for (let i = 0; i < questions.length; i++) {
+            const qtext = document.getElementById(`qtext_${i}`)?.value;
+            const optA = document.getElementById(`opta_${i}`)?.value;
+            const optB = document.getElementById(`optb_${i}`)?.value;
+            const optC = document.getElementById(`optc_${i}`)?.value;
+            const optD = document.getElementById(`optd_${i}`)?.value;
+            const correct = document.getElementById(`correct_${i}`)?.value;
+            if (!qtext || !optA || !optB || !optC || !optD) { alert(`Fill question ${i+1} completely!`); return; }
+            allQuestions.push({ question: qtext, options: { a: optA, b: optB, c: optC, d: optD }, correct, type: 'written' });
+        }
+        if (allQuestions.length === 0) { alert('Add at least 1 question!'); return; }
+        await db.ref('quizzes').push({
+            name, entryFee, maxPlayers, publicDescription: document.getElementById('quizPublicDesc').value,
+            privateDescription: document.getElementById('quizPrivateDesc').value,
+            questions: allQuestions, totalQuestions: allQuestions.length,
+            participants: [], createdBy: currentAdmin.name, createdAt: Date.now()
+        });
+        alert(`✅ Quiz "${name}" uploaded with ${allQuestions.length} questions!`);
+        questions = [];
+        document.getElementById('questionsContainer').innerHTML = '';
+        document.getElementById('quizName').value = '';
+        document.getElementById('quizEntryFee').value = '10';
+        document.getElementById('quizMaxPlayers').value = '';
+        showPage('dashboardPage');
+    };
+
+    function loadManageQuizzes() {
+        const arr = Object.keys(allQuizzes).map(key => ({ id: key, ...allQuizzes[key] }));
+        if (arr.length === 0) { document.getElementById('manageQuizzesList').innerHTML = '<div class="card">No quizzes</div>'; return; }
+        document.getElementById('manageQuizzesList').innerHTML = arr.map(q => `
+            <div class="card"><b>🎯 ${q.name}</b><br>Entry: ₹${q.entryFee} | Players: ${(q.participants || []).length}/${q.maxPlayers}<br>Questions: ${q.totalQuestions}<br><button onclick="deleteQuiz('${q.id}')" class="btn-red">Delete</button></div>
+        `).join('');
+    }
+
+    window.deleteQuiz = function(id) {
+        if (confirm('Delete quiz?')) db.ref('quizzes/' + id).remove();
+    };
+
+    // ============ TOURNAMENT ============
+    window.createTournament = function() {
+        const name = document.getElementById('tName').value.trim();
+        const fee = parseInt(document.getElementById('tFee').value) || 0;
+        const max = parseInt(document.getElementById('tMax').value);
+        const date = document.getElementById('tDate').value;
+        const time = document.getElementById('tTime').value;
+        if (!name || !max) return alert('Fill required fields!');
+        db.ref('tournaments').push({
+            name, entryFee: fee, max, date, time,
+            publicDescription: document.getElementById('tPublicDesc').value,
+            privateDescription: document.getElementById('tPrivateDesc').value,
+            registrations: [], createdBy: currentAdmin?.name, createdAt: Date.now()
+        });
+        alert('Tournament created!');
+        document.getElementById('tName').value = '';
+        document.getElementById('tFee').value = '0';
+        document.getElementById('tMax').value = '';
+        document.getElementById('tDate').value = '';
+        document.getElementById('tTime').value = '';
+    };
+
+    function loadManageTournaments() {
+        const arr = Object.keys(allTournaments).map(key => ({ id: key, ...allTournaments[key] }));
+        if (arr.length === 0) { document.getElementById('manageTournamentsList').innerHTML = '<div class="card">No tournaments</div>'; return; }
+        document.getElementById('manageTournamentsList').innerHTML = arr.map(t => `
+            <div class="card"><b>🏆 ${t.name}</b><br>Entry: ₹${t.entryFee} | ${(t.registrations || []).length}/${t.max}<br><button onclick="deleteTournament('${t.id}')" class="btn-red">Delete</button></div>
+        `).join('');
+    }
+
+    window.deleteTournament = function(id) {
+        if (confirm('Delete tournament?')) db.ref('tournaments/' + id).remove();
+    };
+
+    // ============ MONEY ============
+    window.sendMoney = function() {
+        const email = document.getElementById('sendEmail').value.trim();
+        const amount = parseFloat(document.getElementById('sendAmount').value);
+        if (!email || isNaN(amount)) return alert('Enter details!');
+        const key = getKey(email);
+        db.ref('users/' + key).once('value').then(snap => {
+            if (!snap.exists()) return alert('User not found!');
+            const u = snap.val();
+            db.ref('users/' + key).update({ balance: (u.balance || 0) + amount });
+            alert(`Sent ₹${amount} to ${email}`);
+        });
+    };
+
+    window.sendCommunity = function() {
+        const msg = document.getElementById('communityMsg').value.trim();
+        if (!msg) return alert('Enter message!');
+        Object.keys(allUsers).forEach(key => {
+            const u = allUsers[key];
+            db.ref('users/' + key + '/notifications').set([...(u.notifications || []), `📢 ${msg}`]);
+        });
+        alert('Announcement sent!');
+    };
+
+    function loadMessages() {
+        db.ref('userMessages').on('value', snap => {
+            const msgs = snap.val();
+            if (!msgs) { document.getElementById('messagesList').innerHTML = '<div class="card">No messages</div>'; return; }
+            let html = '';
+            Object.keys(msgs).forEach(key => {
+                const m = msgs[key];
+                html += `<div class="card"><b>${m.from}</b><br>💰 ₹${m.amount}<br>🏦 ${m.upiId}<br><button onclick="deleteMessage('${key}')" class="btn-red">Delete</button></div>`;
+            });
+            document.getElementById('messagesList').innerHTML = html;
+        });
+    }
+
+    window.deleteMessage = function(id) { db.ref('userMessages/' + id).remove(); };
+
+    window.adminLogout = function() { currentAdmin = null; showPage('loginPage'); };
+    window.showPage = showPage;
+</script>
+</body>
+</html>
